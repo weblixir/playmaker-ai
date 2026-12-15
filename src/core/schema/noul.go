@@ -1,11 +1,10 @@
 package schema
 
-const NOUL = "predicate"
-
 func createNoulObject(reasoning bool) map[string]any {
 	properties := map[string]any{
-		NOUL: map[string]any{
+		BOOL: map[string]any{
 			"type": "boolean",
+			"enum": []bool{true, false},
 		},
 	}
 
@@ -24,12 +23,12 @@ func createNoulObject(reasoning bool) map[string]any {
 
 	if reasoning {
 		result["required"] = []string{
-			NOUL,
+			BOOL,
 			REASONING,
 		}
 	} else {
 		result["required"] = []string{
-			NOUL,
+			BOOL,
 		}
 	}
 

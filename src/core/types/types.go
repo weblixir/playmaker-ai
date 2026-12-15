@@ -23,30 +23,38 @@ type UserResponse struct {
 }
 
 type UserResponseChoice struct {
-	Type      string   `json:"type"`
-	Choice    string   `json:"choice"`
-	Reasoning []string `json:"rationale,omitempty"`
-	Criteria  any      `json:"criteria,omitempty"`
+	Type          string   `json:"type"`
+	Choice        string   `json:"choice"`
+	Confidence    any      `json:"confidence,omitempty"`
+	Probabilities any      `json:"probabilities,omitempty"`
+	Reasoning     []string `json:"rationale,omitempty"`
 }
 
 type UserResponseNoul struct {
-	Type      string   `json:"type"`
-	Noul      bool     `json:"noul"`
-	Reasoning []string `json:"rationale,omitempty"`
-	Criteria  any      `json:"criteria,omitempty"`
+	Type          string   `json:"type"`
+	Noul          float64  `json:"noul"`
+	Confidence    any      `json:"confidence,omitempty"`
+	Probabilities any      `json:"probabilities,omitempty"`
+	Reasoning     []string `json:"rationale,omitempty"`
 }
 
 type UserResponseScore struct {
-	Type            string   `json:"type"`
-	BestMatch       int      `json:"best_match"`
-	SecondBestMatch int      `json:"second_best_match"`
-	Reasoning       []string `json:"rationale,omitempty"`
-	Criteria        any      `json:"criteria,omitempty"`
+	Type          string   `json:"type"`
+	Score         int      `json:"score"`
+	Confidence    any      `json:"confidence,omitempty"`
+	Legend        any      `json:"legend,omitempty"`
+	Probabilities any      `json:"probabilities,omitempty"`
+	Reasoning     []string `json:"rationale,omitempty"`
 }
 
 type UserResponseUsage struct {
 	InputTokens  int `json:"input_tokens"`
 	OutputTokens int `json:"output_tokens"`
+}
+
+type ContextKeysMapping struct {
+	Context map[string]any
+	Mapping map[string]string
 }
 
 // DecisionRequest: data that will be used for _preparing_ an HTTP request
@@ -56,6 +64,7 @@ type DecisionRequest struct {
 	SystemPrompt string
 	UserPrompt   string
 	Schema       map[string]any
+	Mappings     map[string]any
 }
 
 // DecisionResponse: ...
@@ -73,6 +82,8 @@ type HttpRequest struct {
 	MaxTokens        int             `json:"max_tokens,omitempty"`
 	Stream           bool            `json:"stream,omitempty"`
 	Stop             string          `json:"stop,omitempty"`
+	LogProbs         bool            `json:"logprobs,omitempty"`
+	TopLogProbs      uint            `json:"top_logprobs,omitempty"`
 	Temperature      float32         `json:"temperature,omitempty"`
 	TopK             int             `json:"top_k,omitempty"`
 	TopP             float32         `json:"top_p,omitempty"`
@@ -81,6 +92,7 @@ type HttpRequest struct {
 	RepeatPenalty    float32         `json:"repeat_penalty,omitempty"`
 	PresencePenalty  float32         `json:"presence_penalty,omitempty"`
 	Seed             int             `json:"seed,omitempty"`
+	Think            bool            `json:"think,omitempty"`
 }
 
 type Message struct {
@@ -107,7 +119,8 @@ type HttpResponse struct {
 }
 
 type ResponseChoice struct {
-	Message ResponseMessage `json:"message"`
+	Message  ResponseMessage `json:"message"`
+	LogProbs map[string]any  `json:"logprobs"`
 }
 
 type ResponseMessage struct {
