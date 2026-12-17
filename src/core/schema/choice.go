@@ -1,11 +1,10 @@
 package schema
 
-const CHOICE = "choice"
-
-func createChoiceObject(reasoning bool) map[string]any {
+func createChoiceObject(reasoning bool, enumList []string) map[string]any {
 	properties := map[string]any{
-		CHOICE: map[string]any{
+		MATCH: map[string]any{
 			"type": "string",
+			"enum": enumList,
 		},
 	}
 
@@ -24,12 +23,12 @@ func createChoiceObject(reasoning bool) map[string]any {
 
 	if reasoning {
 		result["required"] = []string{
-			CHOICE,
+			MATCH,
 			REASONING,
 		}
 	} else {
 		result["required"] = []string{
-			CHOICE,
+			MATCH,
 		}
 	}
 

@@ -46,6 +46,21 @@ go build -C src/ -o ../build/
 # Copy `.env-template` as `.env` file
 cp .env-template .env
 
+export LLAMA_SERVER_PORT=8080
+
+# For dev purposes, let's use llama.cpp server with "Qwen3.5-9B" as our AI decision model.
+# Note: experiment and tune the server parameters' value as needed.
+llama-server \
+  --port $LLAMA_SERVER_PORT \
+  --hf-repo unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL \
+  --gpu-layers 4 \
+  --ctx-size 16384 \
+  --temp 0.65 \
+  --top-k 1 \
+  --chat-template-kwargs '{"enable_thinking":false}'
+
+export INFERENCE_SERVER_API_ENDPOINT="http://localhost:$LLAMA_SERVER_PORT/v1/chat/completions"
+
 # Review `.env` file and make any changes that is needed. 
 ./build/playmaker-ai 
 # 2026/12/12 08:35:49 Starting server at http://127.0.0.1:8010 <-- commented out `./build/playmaker-ai` output
@@ -72,7 +87,6 @@ curl -X POST 'http://127.0.0.1:8010/v1/assist#10' \
       "instructions": "What is the overall sentiment of this review?",
       "criteria": {
         "negative": "An overall unfavorable opinion",
-        "neutral": "An overall neutral opinion",
         "positive": "An overall favorable opinion"
       }
     }
@@ -86,21 +100,21 @@ JSON
 
 ```json
 {
-  "model": "qwen/qwen3.5-9b",
+  "model": "unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
   "answers": {
     "sentiment": {
       "type": "choice",
       "choice": "positive",
-      "criteria": {
-        "negative": "An overall unfavorable opinion",
-        "neutral": "An overall neutral opinion",
-        "positive": "An overall favorable opinion"
+      "confidence": 0.05,
+      "probabilities": {
+        "negative": 0.48,
+        "positive": 0.52
       }
     }
   },
   "usage": {
-    "input_tokens": 175,
-    "output_tokens": 21
+    "input_tokens": 113,
+    "output_tokens": 11
   }
 }
 ```
@@ -120,7 +134,6 @@ curl -X POST 'http://127.0.0.1:8010/v1/assist#10' \
       "instructions": "What is the overall sentiment of this review?",
       "criteria": {
         "negative": "An overall unfavorable opinion",
-        "neutral": "An overall neutral opinion",
         "positive": "An overall favorable opinion"
       }
     }
@@ -134,24 +147,24 @@ JSON
 
 ```json
 {
-  "model": "qwen/qwen3.5-9b",
+  "model": "unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
   "answers": {
     "sentiment": {
       "type": "choice",
       "choice": "positive",
+      "confidence": 0.6,
+      "probabilities": {
+        "negative": 0.2,
+        "positive": 0.8
+      },
       "rationale": [
-        "The review states the solution 'delivered strong results,' which is a favorable outcome, despite being under-promoted."
-      ],
-      "criteria": {
-        "negative": "An overall unfavorable opinion",
-        "neutral": "An overall neutral opinion",
-        "positive": "An overall favorable opinion"
-      }
+        "The phrase 'delivered strong results' indicates a positive outcome, which aligns with the definition of 'An overall favorable opinion' despite the criticism regarding under-promotion."
+      ]
     }
   },
   "usage": {
-    "input_tokens": 175,
-    "output_tokens": 79
+    "input_tokens": 113,
+    "output_tokens": 51
   }
 }
 ```
@@ -182,19 +195,19 @@ JSON
 
 ```json
 {
-  "model": "qwen/qwen3.5-9b",
+  "model": "unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
   "answers": {
     "is_escalation": {
       "type": "noul",
-      "noul": true,
+      "noul": 0.19,
       "rationale": [
-        "A 12% price increase this quarter typically requires immediate customer outreach to address potential churn or negotiate terms."
+        "A 12% price increase is a standard business adjustment and does not inherently constitute an emergency requiring immediate customer outreach."
       ]
     }
   },
   "usage": {
-    "input_tokens": 157,
-    "output_tokens": 79
+    "input_tokens": 105,
+    "output_tokens": 49
   }
 }
 ```
@@ -232,29 +245,34 @@ JSON
 
 ```json
 {
-  "model": "qwen/qwen3.5-9b",
+  "model": "unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
   "answers": {
     "formality_level": {
       "type": "score",
-      "best_match": 2,
-      "second_best_match": 1,
-      "rationale": [
-        "First, The combination of a blazer with dark jeans and loafers is a classic smart-casual or business casual look. The plain white T-shirt keeps it from being formal, and the lack of a tie prevents it from reaching business casual or formal levels. This aligns best with 'business casual'.",
-        "Second, While the blazer adds structure, the plain T-shirt and jeans are distinctly casual items that pull the overall look down from business casual.",
-        "Overall, The outfit combines a blazer (formal element) with jeans and a T-shirt (casual elements). The absence of a tie rules out 'business casual' in its strictest sense, but the blazer elevates it above standard 'casual'. It is not formal or black tie due to the jeans and T-shirt."
-      ],
-      "criteria": {
+      "score": 2,
+      "confidence": 0.76,
+      "legend": {
         "0": "gym clothes",
         "1": "casual",
         "2": "business casual",
         "3": "formal",
         "4": "black tie"
-      }
+      },
+      "probabilities": {
+        "0": 0.02,
+        "1": 0.19,
+        "2": 0.73,
+        "3": 0.05,
+        "4": 0.01
+      },
+      "rationale": [
+        "The outfit combines a navy blazer (business casual staple) with a plain white T-shirt and dark jeans (casual elements). The absence of a tie and the use of jeans prevent it from reaching 'business casual' in a strict corporate sense, but the blazer elevates it above 'casual' or 'gym clothes'. This mix is characteristic of 'business casual' in modern, relaxed contexts."
+      ]
     }
   },
   "usage": {
-    "input_tokens": 184,
-    "output_tokens": 399
+    "input_tokens": 129,
+    "output_tokens": 114
   }
 }
 ```

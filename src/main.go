@@ -42,7 +42,9 @@ func main() {
 			}
 
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(response)
+			enc := json.NewEncoder(w)
+			enc.SetEscapeHTML(false)
+			_ = enc.Encode(response)
 
 		default:
 			errorCode := http.StatusBadRequest
