@@ -15,7 +15,7 @@ You can self-host it at zero privacy cost: no dedicated model is required, no fi
 ### Current Status
 
 - **Multi-question support**: Handles `choice`, `noul`, and `score` question types in a `single` request.
-- **Configurable inference endpoint**: Pluggable backend — works with any OpenAI-compatible API (e.g., llama.cpp, vLLM, LM Studio, etc.)
+- **Configurable inference endpoint**: Pluggable backend — works with any OpenAI-compatible API (e.g., llama.cpp, vLLM, Apple MLX, etc.)
 - **Reasoning mode**: Optional `rationale` for AI model's judgement, made against the question being asked.
 
 ### Future Work
@@ -34,7 +34,7 @@ You can self-host it at zero privacy cost: no dedicated model is required, no fi
 
 ## Prerequisites
 
-- A running OpenAI-compatible inference server (llama.cpp, vLLM, LM Studio, Ollama, etc.)
+- A running OpenAI-compatible inference server (llama.cpp, vLLM, Apple MLX, Ollama, etc.)
 - The model you intend to serve must be available on that server.
 
 ## Quick Start
