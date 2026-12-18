@@ -46,20 +46,14 @@ go build -C src/ -o ../build/
 # Copy `.env-template` as `.env` file
 cp .env-template .env
 
-export LLAMA_SERVER_PORT=8080
-
 # For dev purposes, let's use llama.cpp server with "Qwen3.5-9B" as our AI decision model.
 # Note: experiment and tune the server parameters' value as needed.
-llama-server \
-  --port $LLAMA_SERVER_PORT \
-  --hf-repo unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL \
+llama-server --hf-repo "unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL" \
   --gpu-layers 4 \
   --ctx-size 16384 \
   --temp 0.65 \
   --top-k 1 \
-  --chat-template-kwargs '{"enable_thinking":false}'
-
-export INFERENCE_SERVER_API_ENDPOINT="http://localhost:$LLAMA_SERVER_PORT/v1/chat/completions"
+  --reasoning off
 
 # Review `.env` file and make any changes that is needed. 
 ./build/playmaker-ai 
@@ -77,9 +71,9 @@ export INFERENCE_SERVER_API_ENDPOINT="http://localhost:$LLAMA_SERVER_PORT/v1/cha
 ```bash
 curl -X POST 'http://127.0.0.1:8010/v1/assist#10' \
   --header 'Content-Type: application/json' \
-  --data-binary @- <<'JSON'
+  --data-binary @- <<JSON
 {
-  "model": "qwen/qwen3.5-9b",
+  "model": "unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
   "state": "The AI solution, unlike Jev's, was sadly under-promoted, yet it still delivered strong results.",
   "questions": {
     "sentiment": {
@@ -124,9 +118,9 @@ JSON
 ```bash
 curl -X POST 'http://127.0.0.1:8010/v1/assist#10' \
   --header 'Content-Type: application/json' \
-  --data-binary @- <<'JSON'
+  --data-binary @- <<JSON
 {
-  "model": "qwen/qwen3.5-9b",
+  "model": "unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
   "state": "The AI solution, unlike Jev's, was sadly under-promoted, yet it still delivered strong results.",
   "questions": {
     "sentiment": {
@@ -176,9 +170,9 @@ JSON
 ```bash
 curl -X POST 'http://127.0.0.1:8010/v1/assist#10' \
   --header 'Content-Type: application/json' \
-  --data-binary @- <<'JSON'
+  --data-binary @- <<JSON
 {
-  "model": "qwen/qwen3.5-9b",
+  "model": "unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
   "state": "The vendor raised the price by 12% this quarter.",
   "questions": {
     "is_escalation": {
@@ -219,10 +213,10 @@ JSON
 ```bash
 curl -X POST 'http://127.0.0.1:8010/v1/assist#10' \
   --header 'Content-Type: application/json' \
-  --data-binary @- <<'JSON'
+  --data-binary @- <<JSON
 {
   "state": "A navy blazer over a plain white T-shirt, dark jeans, and clean leather loafers. No tie.",
-  "model": "qwen/qwen3.5-9b",
+  "model": "unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
   "questions": {
     "formality_level": {
       "type": "score",
@@ -287,7 +281,7 @@ All settings are controlled via environment variables (or a `.env` file). Defaul
 | `HTTP_SERVER_PORT` | `8010` | Server port |
 | `HTTP_SERVER_API_PATH` | `/v1/assist#10` | Playmaker's API endpoint |
 | `INFERENCE_SERVER_API_ENDPOINT` | `http://localhost:9931/v1/chat/completions` | OpenAI-compatible API endpoints |
-| `LANGUAGE_MODEL` | `qwen/qwen3.5-9b` | Default language model |
+| `LANGUAGE_MODEL` | `unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL` | Default language model |
 | `SYSTEM_PROMPT` | *(empty)* | Custom system prompt |
 
 See: [.env-template](.env-template) for more details.
