@@ -123,6 +123,9 @@ func preprereAnswers(context *types.UserRequest, response *types.DecisionRespons
 }
 
 func calculateStatistics(questionType string, answer []*logProbEntry) map[string]any {
+	if len(answer) == 0 {
+		return map[string]any{}
+	}
 
 	switch questionType {
 	case CHOICE:
