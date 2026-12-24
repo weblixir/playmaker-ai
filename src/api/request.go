@@ -239,7 +239,23 @@ func sanitize(data *logProbContent, mappings map[string]any) map[string]*logProb
 	currentKeyId := ""
 	currentTokenName := ""
 
-	for i := 0; i < len(data.Content); i++ {
+	contentLength := len(data.Content)
+	startFrom := 0
+
+    // skip all <think>...</think> related logprobs
+	for i := 0; i < contentLength; i++ {
+		dataContent := &(data.Content[i])
+		currentToken := strings.TrimSpace(dataContent.Token)
+		currentToken = strings.TrimLeft(currentToken, "\"")
+		currentToken = strings.TrimRight(currentToken, "\"")
+
+		if currentToken == "</think>" {
+			startFrom = i + 1
+			break
+		}
+	}
+
+	for i := startFrom; i < contentLength; i++ {
 		dataContent := &(data.Content[i])
 		currentToken := strings.TrimSpace(dataContent.Token)
 		currentToken = strings.TrimLeft(currentToken, "\"")
@@ -259,14 +275,14 @@ func sanitize(data *logProbContent, mappings map[string]any) map[string]*logProb
 			}
 
 		case 1:
-			if currentToken == ":" {
+			if currentToken == ":" || strings.HasPrefix(currentToken, ":") {
 				currentState = 2
 			} else {
 				currentKeyId = fmt.Sprintf("%s%s", currentKeyId, currentToken)
 			}
 
 		case 2:
-			if currentToken == "{" {
+			if currentToken == "{" || strings.HasSuffix(currentToken, "{") {
 				continue
 			} else if currentToken == ":" {
 				currentState = 3
@@ -285,6 +301,16 @@ func sanitize(data *logProbContent, mappings map[string]any) map[string]*logProb
 				currentState = 1
 				currentTokenName = ""
 				currentKeyId = ""
+			} else if currentToken == "reason" {
+				// skip reasoning's key & value
+				j := i
+				for ; j < contentLength; j++ {
+					dataContent := (data.Content[i]).Token
+					if !(dataContent == "}" || dataContent == "},") {
+						continue
+					}
+				}
+				i = j
 			} else {
 				if mapping, ok := mappings[currentKeyId].(map[string]string); ok {
 					if mapping[currentToken] != "" {
