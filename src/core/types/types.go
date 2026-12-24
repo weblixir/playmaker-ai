@@ -80,11 +80,11 @@ type HttpRequest struct {
 	Messages         []Message       `json:"messages"`
 	ResponseFormat   *ResponseFormat `json:"response_format,omitempty"`
 	MaxTokens        int             `json:"max_tokens,omitempty"`
-	Stream           bool            `json:"stream,omitempty"`
+	Stream           bool            `json:"stream"`
 	Stop             string          `json:"stop,omitempty"`
 	LogProbs         bool            `json:"logprobs,omitempty"`
 	TopLogProbs      uint            `json:"top_logprobs,omitempty"`
-	Temperature      float32         `json:"temperature,omitempty"`
+	Temperature      float32         `json:"temperature"`
 	TopK             int             `json:"top_k,omitempty"`
 	TopP             float32         `json:"top_p,omitempty"`
 	MinP             float32         `json:"min_p,omitempty"`
